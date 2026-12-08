@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { posts, settings, users } from "@/db/schema";
+import { payments, posts, settings, users } from "@/db/schema";
 import { log, logError } from "@/lib/logger";
 
 function hashPassword(password: string) {
@@ -205,6 +205,29 @@ export async function deletePost(formData: FormData) {
   const id = Number(formData.get("id"));
   if (id) await db.delete(posts).where(eq(posts.id, id));
   redirect(`/${await getAdminPath()}/chapters?saved=1`);
+}
+
+export async function deleteUser(formData: FormData) {
+  await requireAdminSession();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id < 1) throw new Error("User ID must be a positive integer.");
+
+  const [user] = await db.select({ id: users.id, email: users.email })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  if (!user) throw new Error(`User ${id} no longer exists.`);
+
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (user.email.trim().toLowerCase() === adminEmail) {
+    redirect(`/${await getAdminPath()}/users?error=protected`);
+  }
+
+  await db.batch([
+    db.update(payments).set({ userId: null }).where(eq(payments.userId, id)),
+    db.delete(users).where(eq(users.id, id)),
+  ]);
+  redirect(`/${await getAdminPath()}/users?saved=1`);
 }
 
 export async function updateHomepage(formData: FormData) {

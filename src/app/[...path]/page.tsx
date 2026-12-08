@@ -9,6 +9,7 @@ import {
   adminLogin,
   adminLogout,
   deletePost,
+  deleteUser,
   getCurrentUser,
   getAdminPath,
   savePost,
@@ -161,13 +162,19 @@ export default async function AdminCatchAll({
         .filter((email): email is string => Boolean(email))
     );
 
+    const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+
     return <AdminLayout adminPath={adminPath}>
-      <Header title="Users" />
+      <Header title="Users" saved={resolvedSearchParams.saved} />
+      {resolvedSearchParams.error === "protected" && (
+        <p className="err">The configured admin account cannot be deleted.</p>
+      )}
       <section className="admin-panel">
         <div className="admin-table-wrap"><table className="admin-table">
-          <thead><tr><th>Email</th><th>Joined</th><th>Payment status</th><th>Payment amount</th><th>Checkout ID</th></tr></thead>
+          <thead><tr><th>Email</th><th>Joined</th><th>Payment status</th><th>Payment amount</th><th>Checkout ID</th><th>Actions</th></tr></thead>
           <tbody>{allUsers.map((user) => {
             const paid = paidUserIds.has(user.id) || paidEmails.has(user.email.toLowerCase());
+            const isConfiguredAdmin = user.email.trim().toLowerCase() === configuredAdminEmail;
             const successfulPayments = allPayments
               .filter((payment) =>
                 (payment.status === "succeeded" || payment.status === "completed") &&
@@ -185,6 +192,12 @@ export default async function AdminCatchAll({
               <td><span className={paid ? "status-paid" : "status-unpaid"}>{paid ? "Paid" : "Not paid"}</span></td>
               <td>{mostRecentPayment ? `${mostRecentPayment.currency} ${mostRecentPayment.amount}` : "-"}</td>
               <td>{mostRecentPayment?.checkoutId || "-"}</td>
+              <td>{isConfiguredAdmin ? null : (
+                <form action={deleteUser}>
+                  <input type="hidden" name="id" value={user.id} />
+                  <button type="submit" className="link-button" aria-label={`Delete ${user.email}`}>Delete</button>
+                </form>
+              )}</td>
             </tr>;
           })}</tbody>
         </table></div>
