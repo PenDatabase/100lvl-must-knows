@@ -59,7 +59,6 @@ export default async function PaymentSuccess() {
     <main className="wrap block">
       <SiteNavbar />
       <section className="price-card">
-        <p className="kicker">Payment successful</p>
         <h1 className="h-sm">You&apos;re unlocked.</h1>
         <p className="lede">Your payment was received and the complete playbook is now available.</p>
         <Link className="btn" href="/blog">Start reading</Link>

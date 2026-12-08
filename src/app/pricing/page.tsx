@@ -28,16 +28,13 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         <section className="price-card">
           {payment ? (
             <>
-              <p className="kicker">Already unlocked</p>
               <h2>You&apos;ve already paid.</h2>
               <p>You have access to the complete playbook. Go learn the principles in the blog and start applying them.</p>
               <Link className="btn" href="/blog">Go to the blog</Link>
             </>
           ) : (
             <>
-              <p className="kicker">Full playbook</p>
               <h2>Unlock every chapter</h2>
-              <p className="price">Pay once</p>
               <p>Get immediate access to all the chapters after the free introduction.</p>
               <form action={startCheckout} className="payment-form">
                 <input type="hidden" name="email" value={user.email} />
