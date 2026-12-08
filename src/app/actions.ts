@@ -1,6 +1,6 @@
 "use server";
 import crypto from "node:crypto";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -92,7 +92,25 @@ function sign(value: string) {
   return crypto.createHmac("sha256", secret).update(value).digest("hex");
 }
 
+async function requireAdminAccount() {
+  const user = await getCurrentUser();
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!user || !adminEmail || user.email.trim().toLowerCase() !== adminEmail) notFound();
+}
+
+async function requireAdminSession() {
+  await requireAdminAccount();
+  const cookie = (await cookies()).get("admin_session")?.value;
+  const [value, signature] = cookie?.split(".") || [];
+  const expected = value ? sign(value) : "";
+  if (!value || !signature || !expected || signature.length !== expected.length ||
+    !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
+    notFound();
+  }
+}
+
 export async function adminLogin(formData: FormData) {
+  await requireAdminAccount();
   const password = String(formData.get("password") ?? "");
   const secret = process.env.ADMIN_PASSWORD;
   if (!secret || password !== secret) redirect(`/${await getAdminPath()}?error=invalid`);
@@ -108,11 +126,13 @@ export async function adminLogin(formData: FormData) {
 }
 
 export async function adminLogout() {
+  await requireAdminSession();
   (await cookies()).delete("admin_session");
   redirect(`/${await getAdminPath()}`);
 }
 
 export async function savePost(formData: FormData) {
+  await requireAdminSession();
   const id = Number(formData.get("id"));
   const title = String(formData.get("title") ?? "").trim();
   const position = Number(formData.get("position"));
@@ -181,12 +201,14 @@ export async function savePost(formData: FormData) {
 }
 
 export async function deletePost(formData: FormData) {
+  await requireAdminSession();
   const id = Number(formData.get("id"));
   if (id) await db.delete(posts).where(eq(posts.id, id));
   redirect(`/${await getAdminPath()}/chapters?saved=1`);
 }
 
 export async function updateHomepage(formData: FormData) {
+  await requireAdminSession();
   const entries = [
     ["PERSONAL_MESSAGE", String(formData.get("personalMessage") ?? "").trim()],
     ["PROFILE_IMAGE", String(formData.get("profileImage") ?? "").trim()],

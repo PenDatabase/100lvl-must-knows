@@ -9,6 +9,7 @@ import {
   adminLogin,
   adminLogout,
   deletePost,
+  getCurrentUser,
   getAdminPath,
   savePost,
   updateHomepage,
@@ -76,6 +77,10 @@ export default async function AdminCatchAll({
   const resolvedSearchParams = await searchParams;
   const adminPath = await getAdminPath();
   if (resolvedParams.path.join("/") !== adminPath && !resolvedParams.path.join("/").startsWith(`${adminPath}/`)) notFound();
+
+  const user = await getCurrentUser();
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!user || !adminEmail || user.email.trim().toLowerCase() !== adminEmail) notFound();
 
   if (!(await isAdmin())) {
     return (
