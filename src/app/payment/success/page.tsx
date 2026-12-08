@@ -60,7 +60,8 @@ export default async function PaymentSuccess() {
       <SiteNavbar />
       <section className="price-card">
         <h1 className="h-sm">You&apos;re unlocked.</h1>
-        <p className="lede">Your payment was received and the complete playbook is now available.</p>
+        <p className="lede">Ahh...So you've paid. Good decision.</p>
+        <p className="lede">After reading this blog, you are going to have one of your most impactful times in CU. It would be painful, boring and many times sad. But at the end, you'll laugh! Who knows, perhaps you'll even write your own blog about it</p>
         <Link className="btn" href="/blog">Start reading</Link>
       </section>
     </main>
