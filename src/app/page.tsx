@@ -29,8 +29,9 @@ export default async function Home() {
           <div className="hero-copy">
             <h1>Win 100 level.<br /><span>For real.</span></h1>
             <p className="hero-lede">
-              Stop waiting for your university to teach you how to succeed. Build the habits, relationships,
-              grades and skills that turn a first year into a serious advantage.
+              If you really want to know how a few people like me have done and achieved so much in the time they were given in CU,
+              then read! Read even if it's the first chapter. Quench your curiousity, how is it that as a student you can build so many things,
+              and still succeed in academics? Why not find out?
             </p>
             <Link className="btn btn-accent" href={free[0] ? `/blog/${free[0].slug}` : "/blog"}>Start Reading</Link>
           </div>
@@ -66,8 +67,8 @@ export default async function Home() {
 
       <section className="proof-story">
         <div className="wrap story-grid">
-          <div><p className="section-kicker">Why listen</p><h2>Experience beats theory.</h2></div>
-          <p>I held a first class, earned a scholarship, led the CS & MIS Students' Association (NACOS) and built software that processed millions. More importantly, I learned the repeatable actions behind those results. This is the practical side of what worked.</p>
+          <div><p className="section-kicker">Why listen?</p><h2>You Can Do It Too.</h2></div>
+          <p>I am on a first class, on a scholarship, and I'm leading the CS & MIS Students' Association (NACOS) and built software that processed millions. Interesting isn't it? It's not magic, there were things I did to get to where I am. Read the blog and find out</p>
         </div>
       </section>
 
