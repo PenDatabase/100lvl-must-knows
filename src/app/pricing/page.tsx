@@ -35,7 +35,27 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           ) : (
             <>
               <h2>Unlock every chapter</h2>
-              <p>Get immediate access to all the chapters after the free introduction.</p>
+              <div className="price-intro">
+                <p>I only want those willing to put these principles to work to pay.</p>
+                <p className="price-try"><strong>Give it a try...</strong></p>
+              </div>
+              <div className="guarantee-card">
+                <p className="guarantee-label">Let me add a guarantee</p>
+                <p>
+                  If after reading this blog, you feel it is rubbish and you want your money back,
+                  then send me an email at{" "}
+                  <a href="mailto:davideneasatochibueze@gmail.com">
+                    davideneasatochibueze@gmail.com
+                  </a>{" "}
+                  and <strong>I'll refund you.</strong>
+                </p>
+                <p className="refund-window"><strong>This offer only counts 2 weeks after you pay.</strong></p>
+              </div>
+              <p className="price-reassurance">
+                <strong>There is no downside!</strong> Pay for it, and if it doesn't help you,
+                I'll refund you!
+              </p>
+              <p>But I know you won't stay the same at all after reading!</p>
               <form action={startCheckout} className="payment-form">
                 <input type="hidden" name="email" value={user.email} />
                 <button className="btn" type="submit">Pay ₦2,000</button>

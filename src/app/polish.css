@@ -205,9 +205,100 @@ footer {
   padding-bottom: 4rem;
 }
 
+.price-card h2 {
+  font-size: clamp(2.25rem, 7vw, 3.5rem);
+  line-height: 1;
+}
+
+.price-intro {
+  margin-top: 1.25rem;
+  max-width: 38rem;
+}
+
+.price-intro p {
+  margin: 0;
+}
+
+.price-try {
+  margin-top: 0.35rem !important;
+  font-size: 1.05rem;
+}
+
+.guarantee-card {
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.35rem;
+  border: 2px solid var(--ink);
+  background: var(--warm);
+  box-shadow: 6px 6px 0 var(--acid);
+}
+
+.guarantee-card p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.guarantee-label {
+  display: inline-block;
+  margin-bottom: 0.65rem !important;
+  padding: 0.15rem 0.5rem;
+  background: var(--acid);
+  border: 1px solid var(--ink);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.guarantee-card a {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.refund-window {
+  margin-top: 0.75rem !important;
+}
+
+.price-reassurance,
+.price-promise {
+  max-width: 38rem;
+  margin: 1rem 0;
+}
+
+.price-reassurance {
+  font-size: 1.05rem;
+}
+
+.price-promise {
+  color: #57564f;
+  font-size: 0.95rem;
+}
+
+.payment-form .btn {
+  min-height: 3.25rem;
+  font-size: 1.05rem;
+}
+
 @media (max-width: 560px) {
   .admin-card {
     padding: 1.5rem;
+  }
+
+  .pricing {
+    padding-top: 1.5rem;
+  }
+
+  .price-card {
+    padding: 1.35rem;
+  }
+
+  .price-card h2 {
+    font-size: 2.25rem;
+  }
+
+  .guarantee-card {
+    margin: 1.35rem 0;
+    padding: 1rem;
+    box-shadow: 4px 4px 0 var(--acid);
   }
 
   .auth-page .admin-login {
