@@ -123,6 +123,11 @@
   .portrait {
     transform: translateY(-3.5rem);
   }
+
+  .portrait img,
+  .portrait-placeholder {
+    display: none;
+  }
 }
 
 @media (max-width: 560px) {
