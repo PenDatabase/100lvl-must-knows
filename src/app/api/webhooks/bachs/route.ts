@@ -5,6 +5,48 @@ import { payments } from "@/db/schema";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { log, logError } from "@/lib/logger";
+import { getPostHogServer } from "@/lib/posthog-server";
+import { emitPostHogLog } from "@/lib/posthog-logger";
+
+const PAID_STATUSES = ["succeeded", "completed"];
+
+async function wasAlreadyPaid(checkoutId: unknown) {
+  if (!checkoutId) return false;
+  try {
+    const [prior] = await db.select({ status: payments.status }).from(payments)
+      .where(eq(payments.checkoutId, String(checkoutId))).limit(1);
+    return Boolean(prior && PAID_STATUSES.includes(prior.status));
+  } catch {
+    return false;
+  }
+}
+
+// The webhook has no user session, so attribute the event to the user resolved from the checkout metadata.
+// Both webhook types can arrive for one checkout, so the caller only captures the first paid transition.
+async function capturePaymentCompleted(userId: number | undefined, data: any, providerEventType: string) {
+  if (!userId) return;
+  emitPostHogLog("info", "payment completed", {
+    posthogDistinctId: String(userId),
+    checkout_id: data.checkout_id,
+    provider_event_type: providerEventType,
+  });
+  try {
+    const posthog = getPostHogServer();
+    if (!posthog) return;
+    posthog.capture({
+      distinctId: String(userId),
+      event: "payment_completed",
+      properties: {
+        checkout_id: data.checkout_id,
+        amount: Number(data.amount || "2000.00"),
+        currency: data.currency || "NGN",
+        product: "100 Level Playbook",
+        provider_event_type: providerEventType,
+      },
+    });
+    await posthog.flush().catch(() => {});
+  } catch {}
+}
 
 function verify(rawBody: string, request: NextRequest) {
   const secret = process.env.BACHS_WEBHOOK_SECRET;
@@ -85,6 +127,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unable to resolve payment user" }, { status: 500 });
     }
     const user = metadataUser || emailUser;
+    const alreadyPaid = await wasAlreadyPaid(data.checkout_id);
     try {
       await db.insert(payments).values({
         checkoutId: data.checkout_id,
@@ -126,6 +169,7 @@ export async function POST(request: NextRequest) {
       });
       return NextResponse.json({ error: "Unable to record payment" }, { status: 500 });
     }
+    if (!alreadyPaid) await capturePaymentCompleted(user?.id, data, event.type);
   }
 
   if (event.type === "checkout.completed") {
@@ -153,6 +197,7 @@ export async function POST(request: NextRequest) {
       ? await db.select().from(users).where(eq(users.email, String(email).toLowerCase())).limit(1)
       : [];
     const user = metadataUser || emailUser;
+    const alreadyPaid = await wasAlreadyPaid(data.checkout_id);
     await db.insert(payments).values({
       checkoutId: data.checkout_id,
       userId: user?.id || null,
@@ -174,6 +219,7 @@ export async function POST(request: NextRequest) {
         paidAt: new Date(),
       },
     });
+    if (!alreadyPaid) await capturePaymentCompleted(user?.id, data, event.type);
   }
 
   return NextResponse.json({ received: true });

@@ -6,6 +6,23 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { payments, posts, settings, users } from "@/db/schema";
 import { log, logError } from "@/lib/logger";
+import { getPostHogServer } from "@/lib/posthog-server";
+import { emitPostHogLog } from "@/lib/posthog-logger";
+
+// Server-side PostHog capture attributed to the signed-in user's id. Never lets analytics fail the action.
+async function capturePostHog(distinctId: string, event: string, properties: Record<string, unknown> = {}) {
+  try {
+    const posthog = getPostHogServer();
+    if (!posthog) return;
+    const sessionId = (await headers()).get("x-posthog-session-id");
+    posthog.capture({
+      distinctId,
+      event,
+      properties: sessionId ? { ...properties, $session_id: sessionId } : properties,
+    });
+    await posthog.flush().catch(() => {});
+  } catch {}
+}
 
 function hashPassword(password: string) {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -61,6 +78,8 @@ export async function signup(formData: FormData) {
   if (existing) redirect("/signup?error=email");
   const [user] = await db.insert(users).values({ email, passwordHash: hashPassword(password) }).returning();
   await setUserSession(user.id);
+  await capturePostHog(String(user.id), "user_signed_up", { signup_method: "email_password" });
+  emitPostHogLog("info", "user signed up", { posthogDistinctId: String(user.id), signup_method: "email_password" });
   redirect("/pricing");
 }
 
@@ -70,10 +89,13 @@ export async function login(formData: FormData) {
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   if (!user || !verifyPassword(password, user.passwordHash)) redirect("/login?error=invalid");
   await setUserSession(user.id);
+  await capturePostHog(String(user.id), "user_logged_in", { login_method: "email_password" });
   redirect("/blog");
 }
 
 export async function logout() {
+  const currentUser = await getCurrentUser().catch(() => null);
+  if (currentUser) await capturePostHog(String(currentUser.id), "user_logged_out");
   (await cookies()).delete("playbook_user");
   redirect("/");
 }
@@ -306,6 +328,7 @@ export async function startCheckout(formData: FormData) {
       email: user.email,
       reference,
     });
+    await capturePostHog(String(user.id), "checkout_failed", { reason: "provider_request_failed", reference });
     redirect("/pricing?error=checkout");
   }
   let data: { checkout_url?: string; checkoutUrl?: string; error?: { message?: string }; message?: string } = {};
@@ -326,6 +349,17 @@ export async function startCheckout(formData: FormData) {
       reference,
       status: response.ok ? "missing-url" : "provider-error",
     });
+    await capturePostHog(String(user.id), "checkout_failed", {
+      reason: response.ok ? "missing_checkout_url" : "provider_error",
+      provider_status: response.status,
+      reference,
+    });
+    emitPostHogLog("warn", "checkout creation failed", {
+      posthogDistinctId: String(user.id),
+      reason: response.ok ? "missing_checkout_url" : "provider_error",
+      provider_status: response.status,
+      reference,
+    });
     redirect("/pricing?error=checkout");
   }
   log("info", "checkout.redirecting_to_provider", {
@@ -333,5 +367,13 @@ export async function startCheckout(formData: FormData) {
     email: user.email,
     reference,
   });
+  await capturePostHog(String(user.id), "checkout_started", {
+    reference,
+    amount: 2000,
+    currency: "NGN",
+    product: "100 Level Playbook",
+    provider_environment: apiKey.startsWith("sk_sandbox_") ? "sandbox" : apiKey.startsWith("sk_live_") ? "live" : "unknown",
+  });
+  emitPostHogLog("info", "checkout started", { posthogDistinctId: String(user.id), reference });
   redirect(checkoutUrl);
 }

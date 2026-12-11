@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser, logout } from "@/app/actions";
 import { BRAND } from "@/site";
+import { PostHogIdentify, PostHogLogoutForm } from "@/components/SiteFooter";
 
 export default async function SiteNavbar() {
   const user = await getCurrentUser();
@@ -12,10 +13,11 @@ export default async function SiteNavbar() {
         <Link className="nav-link" href="/blog">Chapters</Link>
         {user ? (
           <>
+            <PostHogIdentify userId={String(user.id)} email={user.email} />
             <Link className="nav-link nav-link-accent" href="/pricing">Unlock</Link>
-            <form action={logout}>
+            <PostHogLogoutForm action={logout}>
               <button className="nav-link nav-link-button" type="submit">Log out</button>
-            </form>
+            </PostHogLogoutForm>
           </>
         ) : (
           <>
