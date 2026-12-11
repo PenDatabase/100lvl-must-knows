@@ -29,7 +29,10 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ w
       <h1 className="h-sm chapters-heading">All chapters</h1>
       <ol className="chapters">
         {all.map((p) => (
-          <li key={p.id} className={p.position <= 3 || hasAccess ? "" : "locked"}>
+          <li
+            key={p.id}
+            className={`${p.position <= 3 || hasAccess ? "" : "locked"}${p.title.toLowerCase().includes("guest writer") ? " guest-writer" : ""}`}
+          >
             <Link href={p.position <= 3 || hasAccess ? `/blog/${p.slug}` : "/pricing"}>
               <span className="num">{p.position}</span>
               <span><b>{p.title}</b></span>

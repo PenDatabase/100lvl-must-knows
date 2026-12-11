@@ -119,6 +119,32 @@ footer {
   min-width: 3rem;
 }
 
+.block .chapters a {
+  padding-inline: 0.75rem;
+}
+
+.chapters li.guest-writer {
+  position: relative;
+  animation: guest-writer-fire 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes guest-writer-fire {
+  from {
+    box-shadow: 0 0 8px 2px #84cc16, 0 0 16px 4px #39ff14;
+  }
+
+  to {
+    box-shadow: 0 0 12px 4px #a3ff12, 0 0 28px 8px #00ff66;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapters li.guest-writer {
+    animation: none;
+    box-shadow: 0 0 10px 4px #39ff14, 0 0 22px 6px #00ff66;
+  }
+}
+
 /* Lime numerals are invisible on white (1.15:1). Keep lime only on the dark home section. */
 .chapters-section .num {
   color: var(--acid);
