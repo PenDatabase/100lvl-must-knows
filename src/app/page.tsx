@@ -26,7 +26,7 @@ export default async function Home() {
           <div className="hero-copy">
             <h1>Don't Waste<br /><span>Time</span></h1>
             <p className="hero-lede">
-              Curious how we achieved so much at CU? Read the first chapter and see how students build big things while succeeding academically.
+              Curious how we achieved so much at CU? Read the blog especially chapter 4; the academic series, and see how students build big things while succeeding academically.
             </p>
             <Link className="btn btn-accent" href="/blog">Start Reading</Link>
           </div>
