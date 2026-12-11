@@ -28,18 +28,24 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ w
       {resolvedSearchParams.welcome && <p className="notice">You’re in. Start at chapter 1.</p>}
       <h1 className="h-sm chapters-heading">All chapters</h1>
       <ol className="chapters">
-        {all.map((p) => (
-          <li
-            key={p.id}
-            className={`${p.position <= 3 || hasAccess ? "" : "locked"}${p.title.toLowerCase().includes("guest writer") ? " guest-writer" : ""}`}
-          >
-            <Link href={p.position <= 3 || hasAccess ? `/blog/${p.slug}` : "/pricing"}>
+        {all.map((p) => {
+          const isLocked = p.position > 3 && !hasAccess;
+          const entry = (
+            <>
               <span className="num">{p.position}</span>
               <span><b>{p.title}</b></span>
-              {!hasAccess && <span className="tag">{p.position <= 3 ? "Free" : "Locked"}</span>}
-            </Link>
-          </li>
-        ))}
+              {!hasAccess && <span className="tag">{isLocked ? "Locked" : "Free"}</span>}
+            </>
+          );
+          return (
+            <li
+              key={p.id}
+              className={`${isLocked ? "locked" : ""}${p.title.toLowerCase().includes("guest writer") ? " guest-writer" : ""}`}
+            >
+              {isLocked ? <a>{entry}</a> : <Link href={`/blog/${p.slug}`}>{entry}</Link>}
+            </li>
+          );
+        })}
       </ol>
     </main>
   );

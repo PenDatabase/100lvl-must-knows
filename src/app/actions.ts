@@ -80,7 +80,7 @@ export async function signup(formData: FormData) {
   await setUserSession(user.id);
   await capturePostHog(String(user.id), "user_signed_up", { signup_method: "email_password" });
   emitPostHogLog("info", "user signed up", { posthogDistinctId: String(user.id), signup_method: "email_password" });
-  redirect("/pricing");
+  redirect("/blog");
 }
 
 export async function login(formData: FormData) {
