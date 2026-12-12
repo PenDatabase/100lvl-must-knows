@@ -50,7 +50,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
                   and <strong>I'll refund you.</strong>
                 </p>
                 <p className="refund-window"><strong>This offer only counts a week after you pay.</strong></p>
-                <p>And the 1st chapter immediately you pay is an extra detailed academic success series written by a guest writer who has gotten multiple 5.0s and only a single B even till now in his Final Year</p>
+                <p>And the 1st chapter immediately you pay is an extra detailed academic success series written by a guest writer who has gotten multiple 5.0s even till now in his Final Year</p>
               </div>
               <p className="price-reassurance">
                 <strong>There is no downside!</strong> Pay for it, and if it doesn't help you,
