@@ -24,7 +24,7 @@ async function main() {
   await db.insert(posts).values(rows.map((r, i) => ({ ...r, position: i + 1 }))).onConflictDoNothing();
   await db.insert(settings).values({
     key: "PERSONAL_MESSAGE",
-    value: "Dear 100 level student,\n\nYour first year is still in your hands. Do not waste it copying everyone else’s timetable, chasing certificates, or discovering in 400 level that results do not happen by accident.",
+    value: "Dear student,\n\nYour first year is still in your hands. Do not waste it copying everyone else’s timetable, chasing certificates, or discovering in 400 level that results do not happen by accident.",
   }).onConflictDoNothing();
   await db.insert(settings).values({ key: "PROFILE_IMAGE", value: "" }).onConflictDoNothing();
   console.log("Seeded", rows.length, "posts (first 3 free).");
