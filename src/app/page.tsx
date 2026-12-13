@@ -15,7 +15,7 @@ const proof = [
 export default async function Home() {
   const siteSettings = await db.select().from(settings);
   const setting = (key: string) => siteSettings.find((item) => item.key === key)?.value;
-  const personalMessage = "Dear 100lvl reader,\n\nDo you know why I entered Cu? \n\nIt was simple. I wanted to go through the school and become the next Mark Zuckerberg. I wanted to do something great in my life. \n\nAnd even if you aren't like that, there is usually something in our hearts. \n\nA little spark... \n\nThat wants it to be that we don't waste time and do something with our time in this school. \n\nA 5.0? Career Success? Some people just really want to be good at photography.\n\nThat's nice. \n\nWhy not read on how I achieved all I achieved? The principles I followed to get here. \n\nTrust me, when you read it, something will ignite in you. \n\nGive it a try...";
+  const personalMessage = "Dear reader,\n\nDo you know why I entered Cu? \n\nIt was simple. I wanted to go through the school and become the next Mark Zuckerberg. I wanted to do something great in my life. \n\nAnd even if you aren't like that, there is usually something in our hearts. \n\nA little spark... \n\nThat wants it to be that we don't waste time and do something with our time in this school. \n\nA 5.0? Career Success? Some people just really want to be good at photography.\n\nThat's nice. \n\nWhy not read on how I achieved all I achieved? The principles I followed to get here. \n\nTrust me, when you read it, something will ignite in you. \n\nGive it a try...";
   const profileImage = setting("PROFILE_IMAGE") || "/profile.webp";
 
   return (
