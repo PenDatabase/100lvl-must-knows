@@ -96,6 +96,11 @@ footer {
   text-wrap: balance;
 }
 
+.markdown-content {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .markdown-content > :first-child {
   margin-top: 0;
 }
