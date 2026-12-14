@@ -123,6 +123,26 @@ footer {
   padding-inline: 0.75rem;
 }
 
+.lock-icon {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .block .chapters a {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  }
+
+  .block .chapters .lock-icon {
+    display: inline-flex;
+    color: #6b6a63;
+  }
+
+  .lock-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
 .chapters li.guest-writer {
   position: relative;
   animation: guest-writer-fire 1.5s ease-in-out infinite alternate;
